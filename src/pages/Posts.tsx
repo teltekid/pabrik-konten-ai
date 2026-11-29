@@ -187,6 +187,14 @@ export function PostsPage() {
                       <TD className="hidden md:table-cell">{post.account_ids.length} akun</TD>
                       <TD className="hidden sm:table-cell">
                         <StatusBadge status={post.status} />
+                        {post.drive_exported_at && (
+                          <span
+                            className="ml-1 inline-flex items-center rounded bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success"
+                            title={`Tersimpan ke Drive: ${new Date(post.drive_exported_at).toLocaleString('id-ID')}`}
+                          >
+                            ✓ Drive
+                          </span>
+                        )}
                       </TD>
                       <TD className="hidden lg:table-cell">
                         {post.scheduled_at ? (
@@ -204,9 +212,10 @@ export function PostsPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            title="Simpan ke Google Drive"
+                            title={post.drive_exported_at ? 'Tersimpan ke Drive — klik untuk simpan ulang' : 'Simpan ke Google Drive'}
                             loading={driveLoading === post.id}
                             onClick={() => handleExportDrive(post)}
+                            className={post.drive_exported_at ? 'text-success' : undefined}
                           >
                             <Cloud className="h-4 w-4" />
                           </Button>
@@ -275,6 +284,7 @@ export function PostsPage() {
               onDelete={handleDelete}
               onExportDrive={editingPost ? () => handleExportDrive(editingPost) : undefined}
               exportingDrive={driveLoading === editingPost?.id}
+              driveExported={!!editingPost?.drive_exported_at}
             />
           )}
         </DialogContent>

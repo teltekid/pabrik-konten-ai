@@ -8,7 +8,7 @@ import json
 import os
 import sys
 import tempfile
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -200,6 +200,12 @@ def main() -> int:
         fields="id",
     ).execute()
     Path(txt_path).unlink(missing_ok=True)
+
+    try:
+        supa.table("posts").update({"drive_exported_at": datetime.now(timezone.utc).isoformat()}).eq("id", post_id).execute()
+        log("drive_exported_at diset")
+    except Exception as e:  # noqa: BLE001
+        log(f"gagal set drive_exported_at (non-fatal): {e}")
 
     link = f"https://drive.google.com/drive/folders/{post_id_folder}"
     log(f"EXPORT_OK {link} uploaded={uploaded}/{len(post.get('media_urls') or [])}")

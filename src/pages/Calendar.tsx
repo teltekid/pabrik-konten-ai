@@ -690,6 +690,7 @@ export function CalendarPage() {
               onDelete={removeEditing}
               onExportDrive={handleExportDrive}
               exportingDrive={driveLoading}
+              driveExported={!!editing.drive_exported_at}
             />
           )}
         </DialogContent>

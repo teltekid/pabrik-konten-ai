@@ -165,6 +165,8 @@ ALTER TABLE public.posts ADD COLUMN IF NOT EXISTS telegram_message_id text;
 ALTER TABLE public.posts ADD COLUMN IF NOT EXISTS published_mode text;
 -- Jumlah slide untuk carousel (dideteksi dari kolom Prompt saat impor)
 ALTER TABLE public.posts ADD COLUMN IF NOT EXISTS slide_count int;
+-- Penanda waktu terakhir post disimpan ke Google Drive (diisi worker)
+ALTER TABLE public.posts ADD COLUMN IF NOT EXISTS drive_exported_at timestamptz;
 DO $$ BEGIN
   ALTER TABLE public.posts ADD CONSTRAINT posts_review_status_check CHECK (review_status IN ('draft','pending','confirmed','rejected','posted','failed'));
 EXCEPTION

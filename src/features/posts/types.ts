@@ -25,6 +25,7 @@ export interface Post {
   review_status: ReviewStatus
   telegram_message_id: string | null
   published_mode: string | null
+  drive_exported_at: string | null
   created_at: string
   updated_at: string
 }

@@ -53,6 +53,7 @@ interface PostFormProps {
   onDelete?: () => void | Promise<void>
   onExportDrive?: () => void | Promise<void>
   exportingDrive?: boolean
+  driveExported?: boolean
 }
 
 function detectSlides(prompt: string): number {
@@ -90,7 +91,7 @@ function localYmd(d = new Date()): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-export function PostForm({ workspaces, accounts, workspaceId, initial, submitLabel = 'Simpan', saving, showPreview, previewAccount, onSubmit, onDelete, onExportDrive, exportingDrive }: PostFormProps) {
+export function PostForm({ workspaces, accounts, workspaceId, initial, submitLabel = 'Simpan', saving, showPreview, previewAccount, onSubmit, onDelete, onExportDrive, exportingDrive, driveExported }: PostFormProps) {
   const toast = useToast()
   const [formAccountIds, setFormAccountIds] = useState<string[]>(initial?.account_ids || [])
   const [formPostType, setFormPostType] = useState<PostType>(initial?.post_type || 'image')
@@ -506,8 +507,8 @@ export function PostForm({ workspaces, accounts, workspaceId, initial, submitLab
             </div>
             <div className="flex gap-2">
               {onExportDrive && (
-                <Button type="button" variant="outline" loading={exportingDrive} loadingText="Menyimpan..." onClick={onExportDrive}>
-                  Simpan ke Drive
+                <Button type="button" variant={driveExported ? 'soft' : 'outline'} loading={exportingDrive} loadingText="Menyimpan..." onClick={onExportDrive}>
+                  {driveExported ? '✓ Tersimpan di Drive — simpan ulang' : 'Simpan ke Drive'}
                 </Button>
               )}
               <Button type="button" loading={saving} loadingText="Menyimpan..." onClick={submit}>
