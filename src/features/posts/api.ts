@@ -25,3 +25,20 @@ export async function deletePost(id: string): Promise<void> {
   if (!res.ok) throw new Error('Gagal hapus post')
   clearCache('posts:')
 }
+
+export interface DriveExportResult {
+  ok: boolean
+  dispatched: boolean
+  post_id: string
+}
+
+export async function exportPostToDrive(post: Post): Promise<DriveExportResult> {
+  const res = await fetch('/.netlify/functions/gdrive-dispatch', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ post_id: post.id }),
+  })
+  const j = await res.json().catch(() => ({}))
+  if (!res.ok || !j.ok) throw new Error(j?.error || 'Gagal memicu ekspor ke Google Drive')
+  return j as DriveExportResult
+}

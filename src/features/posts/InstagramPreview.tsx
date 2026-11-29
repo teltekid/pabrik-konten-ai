@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, ChevronLeft, ChevronRight, ImageIcon } from 'lucide-react'
 import { PostType } from './types'
+import { downloadMedia } from '../../lib/download'
 
 export interface InstagramPreviewProps {
   postType: PostType
@@ -66,6 +67,17 @@ export function InstagramPreview({ postType, mediaUrls, caption, hashtags, locat
 
       {/* Media */}
       <div className="relative bg-neutral-100">
+        {media.length > 0 && (
+          <button
+            type="button"
+            aria-label="Download media"
+            title="Download"
+            onClick={() => downloadMedia(media[isCarousel ? idx : 0])}
+            className="absolute left-2 top-2 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-xs text-white hover:bg-black/80"
+          >
+            ⬇
+          </button>
+        )}
         {media.length === 0 ? (
           <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 text-neutral-400">
             <ImageIcon className="h-10 w-10" />

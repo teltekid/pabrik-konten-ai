@@ -5,7 +5,7 @@
 
 [functions]
   node_bundler = "esbuild"
-  external_node_modules = ["pg"]
+  external_node_modules = ["pg", "googleapis"]
 
 # Auto-post tiap 15 menit (post yang sudah di-confirm & waktunya tiba)
 [functions."auto-post"]

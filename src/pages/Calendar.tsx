@@ -14,7 +14,7 @@ import { listAccounts } from '../features/accounts/api'
 import { listCalendar, importCalendar, generateBatch, GenerateBatchResult } from '../features/calendar/api'
 import { CalendarPost, ImportRow, ImportResult } from '../features/calendar/types'
 import { PostType } from '../features/posts/types'
-import { updatePost, deletePost } from '../features/posts/api'
+import { updatePost, deletePost, exportPostToDrive } from '../features/posts/api'
 import { PostForm, PostFormValues } from '../features/posts/PostForm'
 import { useToast } from '../components/ui/toast'
 
@@ -174,6 +174,7 @@ export function CalendarPage() {
   // Edit post dari kalender
   const [editing, setEditing] = useState<CalendarPost | null>(null)
   const [editSaving, setEditSaving] = useState(false)
+  const [driveLoading, setDriveLoading] = useState(false)
 
   const from = ymd(cursor)
   const to = ymd(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0))
@@ -242,6 +243,19 @@ export function CalendarPage() {
       toast.error(e?.message || 'Gagal hapus post')
     } finally {
       setEditSaving(false)
+    }
+  }
+
+  async function handleExportDrive() {
+    if (!editing) return
+    setDriveLoading(true)
+    try {
+      const r = await exportPostToDrive(editing)
+      toast.success(`Ekspor ke Drive dipicu worker (${r.post_id.slice(0, 8)}). Cek Drive ~1-2 menit lagi.`)
+    } catch (e: any) {
+      toast.error(e?.message || 'Gagal simpan ke Drive')
+    } finally {
+      setDriveLoading(false)
     }
   }
 
@@ -674,6 +688,8 @@ export function CalendarPage() {
               })()}
               onSubmit={saveEdit}
               onDelete={removeEditing}
+              onExportDrive={handleExportDrive}
+              exportingDrive={driveLoading}
             />
           )}
         </DialogContent>

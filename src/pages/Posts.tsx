@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Plus, Edit, Trash2, Clock } from 'lucide-react'
+import { Plus, Edit, Trash2, Clock, Cloud } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card'
 import { Table, THead, TBody, TR, TH, TD } from '../components/ui/table'
 import { Button } from '../components/ui/button'
@@ -9,10 +9,11 @@ import { EmptyState } from '../components/dashboard/EmptyState'
 import { StatusBadge } from '../components/dashboard/StatusBadge'
 import { useWorkspace } from '../features/workspace/context'
 import { listAccounts } from '../features/accounts/api'
-import { listPosts, createPost, updatePost, deletePost } from '../features/posts/api'
+import { listPosts, createPost, updatePost, deletePost, exportPostToDrive } from '../features/posts/api'
 import { Post } from '../features/posts/types'
 import { PostForm, PostFormValues } from '../features/posts/PostForm'
 import { useToast } from '../components/ui/toast'
+import { downloadMedia } from '../lib/download'
 
 export function PostsPage() {
   const toast = useToast()
@@ -26,6 +27,7 @@ export function PostsPage() {
   const [editOpen, setEditOpen] = useState(false)
   const [editingPost, setEditingPost] = useState<Post | null>(null)
   const [saving, setSaving] = useState(false)
+  const [driveLoading, setDriveLoading] = useState<string | null>(null)
 
   async function loadData() {
     try {
@@ -104,6 +106,18 @@ export function PostsPage() {
     setEditOpen(true)
   }
 
+  async function handleExportDrive(post: Post) {
+    setDriveLoading(post.id)
+    try {
+      const r = await exportPostToDrive(post)
+      toast.success(`Ekspor ke Drive dipicu worker (${r.post_id.slice(0, 8)}). Cek Drive ~1-2 menit lagi.`)
+    } catch (e: any) {
+      toast.error(e?.message || 'Gagal simpan ke Drive')
+    } finally {
+      setDriveLoading(null)
+    }
+  }
+
   return (
     <>
       <div className="space-y-6">
@@ -152,7 +166,17 @@ export function PostsPage() {
                       <TD>
                         <div className="flex items-center gap-1">
                           {post.media_urls.slice(0, 3).map((u, i) => (
-                            <img key={i} src={u} alt="" className="h-10 w-10 rounded border border-border object-cover" loading="lazy" />
+                            <div key={i} className="group relative">
+                              <img src={u} alt="" className="h-10 w-10 rounded border border-border object-cover" loading="lazy" />
+                              <button
+                                type="button"
+                                title="Download"
+                                onClick={() => downloadMedia(u)}
+                                className="absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-black/70 text-[10px] text-white group-hover:flex"
+                              >
+                                ⬇
+                              </button>
+                            </div>
                           ))}
                           {post.media_urls.length > 3 && (
                             <span className="text-xs text-muted-foreground">+{post.media_urls.length - 3}</span>
@@ -177,6 +201,15 @@ export function PostsPage() {
                       <TD className="hidden md:table-cell">{new Date(post.created_at).toLocaleDateString('id-ID')}</TD>
                       <TD>
                         <div className="flex items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Simpan ke Google Drive"
+                            loading={driveLoading === post.id}
+                            onClick={() => handleExportDrive(post)}
+                          >
+                            <Cloud className="h-4 w-4" />
+                          </Button>
                           <Button variant="ghost" size="icon" onClick={() => openEdit(post)} title="Edit">
                             <Edit className="h-4 w-4" />
                           </Button>
@@ -240,6 +273,8 @@ export function PostsPage() {
               saving={saving}
               onSubmit={handleEdit}
               onDelete={handleDelete}
+              onExportDrive={editingPost ? () => handleExportDrive(editingPost) : undefined}
+              exportingDrive={driveLoading === editingPost?.id}
             />
           )}
         </DialogContent>

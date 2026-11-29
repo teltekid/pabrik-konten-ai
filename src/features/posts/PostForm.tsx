@@ -9,6 +9,10 @@ import { BestTime } from '../besttimes/types'
 import { useToast } from '../../components/ui/toast'
 import { InstagramPreview } from './InstagramPreview'
 import { cn } from '../../lib/utils'
+import { downloadMedia } from '../../lib/download'
+
+// Nonaktifkan UI generate gambar AI (backend tetap ada). Set true untuk mengaktifkan kembali.
+const ENABLE_AI_IMAGE = false
 
 const FALLBACK_BEST_TIMES_2026: BestTime[] = [
   { id: 'f0', account_id: '', day_of_week: 0, time_slot: '21:00', score: 96, source: '2026', created_at: '' },
@@ -47,6 +51,8 @@ interface PostFormProps {
   previewAccount?: { label?: string; handle?: string | null }
   onSubmit: (values: PostFormValues) => void | Promise<void>
   onDelete?: () => void | Promise<void>
+  onExportDrive?: () => void | Promise<void>
+  exportingDrive?: boolean
 }
 
 function detectSlides(prompt: string): number {
@@ -84,7 +90,7 @@ function localYmd(d = new Date()): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-export function PostForm({ workspaces, accounts, workspaceId, initial, submitLabel = 'Simpan', saving, showPreview, previewAccount, onSubmit, onDelete }: PostFormProps) {
+export function PostForm({ workspaces, accounts, workspaceId, initial, submitLabel = 'Simpan', saving, showPreview, previewAccount, onSubmit, onDelete, onExportDrive, exportingDrive }: PostFormProps) {
   const toast = useToast()
   const [formAccountIds, setFormAccountIds] = useState<string[]>(initial?.account_ids || [])
   const [formPostType, setFormPostType] = useState<PostType>(initial?.post_type || 'image')
@@ -348,6 +354,7 @@ export function PostForm({ workspaces, accounts, workspaceId, initial, submitLab
             <textarea value={formCaption} onChange={(e) => setFormCaption(e.target.value)} rows={4} className="h-24 rounded-md border border-input bg-surface px-3 py-2 text-sm shadow-soft" placeholder="Caption post..." />
           </div>
 
+          {ENABLE_AI_IMAGE && (
           <div className={cn('grid gap-2 rounded-md border border-accent/30 bg-accent/5 p-3', span)}>
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium text-accent">Buat Gambar dengan AI</label>
@@ -378,6 +385,14 @@ export function PostForm({ workspaces, accounts, workspaceId, initial, submitLab
                     <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                       <button
                         type="button"
+                        title="Download media ini"
+                        onClick={() => downloadMedia(u)}
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                      >
+                        <span className="text-xs">⬇</span>
+                      </button>
+                      <button
+                        type="button"
                         title="Generate ulang slide ini"
                         disabled={regenLoading !== null || bulkLoading}
                         onClick={() => regenerateOne(i)}
@@ -403,6 +418,7 @@ export function PostForm({ workspaces, accounts, workspaceId, initial, submitLab
             )}
             {imgNote && <p className="text-xs text-accent">{imgNote}</p>}
           </div>
+          )}
 
           <div className={cn('grid gap-2', span)}>
             <label className="text-sm font-medium">Media Prompt</label>
@@ -489,6 +505,11 @@ export function PostForm({ workspaces, accounts, workspaceId, initial, submitLab
               )}
             </div>
             <div className="flex gap-2">
+              {onExportDrive && (
+                <Button type="button" variant="outline" loading={exportingDrive} loadingText="Menyimpan..." onClick={onExportDrive}>
+                  Simpan ke Drive
+                </Button>
+              )}
               <Button type="button" loading={saving} loadingText="Menyimpan..." onClick={submit}>
                 {submitLabel}
               </Button>
@@ -537,6 +558,16 @@ export function PostForm({ workspaces, accounts, workspaceId, initial, submitLab
             }}
           >
             Tutup
+          </button>
+          <button
+            type="button"
+            className="absolute left-4 top-4 rounded-full bg-white/10 px-3 py-1 text-sm text-white hover:bg-white/20"
+            onClick={(e) => {
+              e.stopPropagation()
+              downloadMedia(preview)
+            }}
+          >
+            ⬇ Download
           </button>
         </div>
       )}
